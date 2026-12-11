@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canvas per la didattica</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card-hover: #263349;
+      --border-color: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --badge-subject-bg: rgba(56, 189, 248, 0.14);
+      --badge-subject-text: #7dd3fc;
+      --badge-class-bg: rgba(167, 139, 250, 0.14);
+      --badge-class-text: #c4b5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border-color);
+      background: linear-gradient(180deg, #162033 0%, var(--bg-primary) 100%);
+      padding: 3rem 1.5rem 2.25rem;
+      text-align: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.85rem, 3.5vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2rem 0 1.75rem;
+    }
+
+    .search-box {
+      flex: 1 1 280px;
+      max-width: 420px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border-radius: 0.6rem;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-secondary);
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background-color: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    main {
+      flex: 1;
+      padding-bottom: 4rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.35rem;
+    }
+
+    .card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 0.85rem;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      background-color: var(--bg-card-hover);
+      border-color: #475569;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-subject {
+      background-color: var(--badge-subject-bg);
+      color: var(--badge-subject-text);
+    }
+
+    .badge-class {
+      background-color: var(--badge-class-bg);
+      color: var(--badge-class-text);
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 1.5rem;
+      color: var(--text-primary);
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      width: 100%;
+      padding: 0.65rem 1rem;
+      border-radius: 0.55rem;
+      background-color: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .card-link:hover {
+      background-color: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3.5rem 1rem;
+      color: var(--text-secondary);
+      background-color: var(--bg-secondary);
+      border: 1px dashed var(--border-color);
+      border-radius: 0.85rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <h1>Canvas per la didattica</h1>
+      <p>Raccolta di ambienti interattivi, laboratori e risorse digitali per le attività in classe.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls" aria-label="Filtri e ricerca">
+      <div class="search-box">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Cerca per titolo, materia o classe..."
+          aria-label="Cerca tra i canvas"
+        />
+      </div>
+      <div class="filters" id="subjectFilters" role="group" aria-label="Filtra per materia">
+        <!-- Pulsanti generati automaticamente -->
+      </div>
+    </section>
+
+    <section class="grid" id="canvasGrid" aria-live="polite">
+      <!-- Schede generate automaticamente -->
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Canvas per la didattica &bull; Archivio risorse interattive
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * ELENCO DEI CANVAS DIDATTICI
+     * Per aggiungere un nuovo Canvas in futuro, copia un blocco { ... },
+     * incollalo qui sotto e aggiorna titolo, materia, classe e url.
+     */
+    const canvasList = [
+      {
+        titolo: "Esempio: Laboratorio di scrittura creativa",
+        materia: "Italiano",
+        classe: "1ª Superiore",
+        url: "#"
+      },
+      {
+        titolo: "Esempio: Analisi del testo narrativo",
+        materia: "Letteratura",
+        classe: "2ª Superiore",
+        url: "#"
+      },
+      {
+        titolo: "Esempio: Strumenti digitali per lo studio",
+        materia: "Formazione Docenti",
+        classe: "Laboratorio",
+        url: "#"
+      }
+    ];
+
+    const gridEl = document.getElementById("canvasGrid");
+    const filtersEl = document.getElementById("subjectFilters");
+    const searchInput = document.getElementById("searchInput");
+
+    let activeSubject = "Tutte";
+    let searchQuery = "";
+
+    function renderFilters() {
+      const subjects = ["Tutte", ...new Set(canvasList.map(item => item.materia))];
+      filtersEl.innerHTML = subjects
+        .map(subject => `
+          <button
+            type="button"
+            class="filter-btn ${subject === activeSubject ? "active" : ""}"
+            data-subject="${subject}"
+          >
+            ${subject}
+          </button>
+        `)
+        .join("");
+
+      filtersEl.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeSubject = btn.dataset.subject;
+          renderFilters();
+          renderCards();
+        });
+      });
+    }
+
+    function renderCards() {
+      const filtered = canvasList.filter(item => {
+        const matchesSubject = activeSubject === "Tutte" || item.materia === activeSubject;
+        const q = searchQuery.toLowerCase().trim();
+        const matchesSearch =
+          !q ||
+          item.titolo.toLowerCase().includes(q) ||
+          item.materia.toLowerCase().includes(q) ||
+          item.classe.toLowerCase().includes(q);
+        return matchesSubject && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `
+          <div class="empty-state">
+            Nessun Canvas trovato con i criteri selezionati.
+          </div>
+        `;
+        return;
+      }
+
+      gridEl.innerHTML = filtered
+        .map(item => `
+          <article class="card">
+            <div>
+              <div class="card-meta">
+                <span class="badge badge-subject">${escapeHTML(item.materia)}</span>
+                <span class="badge badge-class">${escapeHTML(item.classe)}</span>
+              </div>
+              <h2>${escapeHTML(item.titolo)}</h2>
+            </div>
+            <a
+              class="card-link"
+              href="${escapeHTML(item.url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Apri Canvas &rarr;
+            </a>
+          </article>
+        `)
+        .join("");
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderCards();
+    });
+
+    renderFilters();
+    renderCards();
+  </script>
+
+</body>
+</html>
